@@ -9,7 +9,5 @@ return {
   'tpope/vim-fugitive',
   -- Detect tabstop and shiftwidth automatically
   'tpope/vim-sleuth',
-  -- Useful plugin to show you pending keybinds.
-  -- "gc" to comment visual regions/lines
-  { 'numToStr/Comment.nvim', opts = {} },
+  -- gc/gcc commenting is built into Neovim (0.10+).
 }

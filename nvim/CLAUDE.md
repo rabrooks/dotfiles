@@ -16,7 +16,7 @@ nvim/
 │   │   ├── options.lua     # Neovim settings (UI, editing, performance)
 │   │   ├── keymaps.lua     # Global keybindings
 │   │   └── functions.lua   # Utility functions (P, RELOAD, R)
-│   └── plugins/            # Individual plugin configurations (~22 files)
+│   └── plugins/            # Individual plugin configurations (one file per plugin)
 │       ├── lspconfig.lua   # LSP setup with Mason
 │       ├── telescope.lua   # Fuzzy finder configuration
 │       ├── treesitter.lua  # nvim-treesitter + textobjects (main branch)

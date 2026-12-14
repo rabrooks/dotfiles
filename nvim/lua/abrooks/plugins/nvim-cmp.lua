@@ -69,6 +69,9 @@ return {
       },
       -- sources for autocompletion
       sources = cmp.config.sources {
+        -- group_index 0: where lazydev has results (module names in require()),
+        -- the other sources are skipped, avoiding duplicate lua_ls entries.
+        { name = 'lazydev', group_index = 0 },
         { name = 'nvim_lsp' },
         { name = 'luasnip' }, -- snippets
         { name = 'buffer' },  -- text within current buffer
