@@ -148,15 +148,11 @@ return {
     -- End of AutoCmd for LspAttach
     --
     --
-    --  -- LSP servers and clients are able to communicate to each other what features they support.
-    --  By default, Neovim doesn't support everything that is in the LSP specification.
-    --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
-    --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
-    local capabilities = vim.lsp.protocol.make_client_capabilities()
-    capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
-    -- Fix offset encoding - set both camelCase and underscore versions for compatibility
-    capabilities.offsetEncoding = { 'utf-8' }
-    capabilities.offset_encoding = { 'utf-8' }
+    -- Neovim deep-merges these over make_client_capabilities(), so only the
+    -- nvim-cmp additions are needed here.
+    vim.lsp.config('*', {
+      capabilities = require('cmp_nvim_lsp').default_capabilities(),
+    })
 
     -- Enable the following language servers
     --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
@@ -177,7 +173,11 @@ return {
         -- Settings are configured in pyrightconfig.json in each project root
         -- This ensures consistency across editors and is more reliable
       },
-      ruff = {},
+      -- pyright only speaks utf-16; match it so Python buffers don't have
+      -- clients with mixed position encodings.
+      ruff = {
+        capabilities = { general = { positionEncodings = { 'utf-16' } } },
+      },
       rust_analyzer = {},
       eslint = {},
       ts_ls = {},
@@ -192,34 +192,21 @@ return {
       },
     }
 
+    for name, config in pairs(servers) do
+      vim.lsp.config(name, config)
+    end
+
     require('mason').setup()
 
-    -- You can add other tools here that you want Mason to install
-    -- for you, so that they are available from within Neovim.
-    -- NOTE: vim.tbl_keys(servers) already includes all LSP servers defined above
-    -- This list should only contain additional formatters/linters that aren't LSP servers
-    local ensure_installed = vim.tbl_keys(servers or {})
-    vim.list_extend(ensure_installed, {
-      'stylua',   -- Lua formatter (not an LSP server)
-      'prettier', -- Multi-language formatter (not an LSP server)
-    })
+    -- Formatters/linters Mason should install in addition to the servers above.
+    local ensure_installed = vim.tbl_keys(servers)
+    vim.list_extend(ensure_installed, { 'stylua', 'prettier' })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+    -- An explicit list rather than `true`: otherwise mason-lspconfig also starts
+    -- stylua's LSP mode, duplicating conform's formatting.
     require('mason-lspconfig').setup {
-      -- Ensure only the servers in our 'servers' table are installed
-      ensure_installed = vim.tbl_keys(servers or {}),
-      -- Don't automatically configure servers that aren't in our 'servers' table
-      automatic_installation = false,
-      handlers = {
-        function(server_name)
-          local server = servers[server_name] or {}
-          -- This handles overriding only values explicitly passed
-          -- by the server configuration above. Useful when disabling
-          -- certain features of an LSP (for example, turning off formatting for tsserver)
-          server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-          require('lspconfig')[server_name].setup(server)
-        end,
-      },
+      automatic_enable = vim.tbl_keys(servers),
     }
 
     -- Snyk Language Server (not managed by Mason)
@@ -230,7 +217,6 @@ return {
     --   cmd = { 'snyk', 'language-server' },
     --   filetypes = { 'go', 'gomod', 'javascript', 'typescript', 'json', 'python', 'yaml', 'terraform', 'helm' },
     --   root_markers = { '.git', '.snyk' },
-    --   capabilities = capabilities,
     --   init_options = {
     --     activateSnykCode = 'true',
     --     activateSnykOpenSource = 'true',
