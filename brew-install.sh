@@ -7,6 +7,8 @@ brew install tmux
 
 # Neovim build dependencies
 brew install ninja cmake gettext curl
+# nvim-treesitter (main branch) compiles parsers with it; must not come from npm
+brew install tree-sitter-cli
 
 # Search and navigation
 brew install fzf

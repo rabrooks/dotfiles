@@ -19,7 +19,7 @@ nvim/
 │   └── plugins/            # Individual plugin configurations (~22 files)
 │       ├── lspconfig.lua   # LSP setup with Mason
 │       ├── telescope.lua   # Fuzzy finder configuration
-│       ├── treesitter.lua  # Syntax highlighting
+│       ├── treesitter.lua  # nvim-treesitter + textobjects (main branch)
 │       └── nvim-cmp.lua    # Autocompletion
 └── .stylua.toml            # Lua formatter configuration
 ```
