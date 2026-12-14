@@ -14,3 +14,4 @@ zsh/.p10*
 
 
 
+!nvim/lazy-lock.json
